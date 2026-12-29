@@ -5,9 +5,9 @@ import pytest
 from wb.python_service_template import main
 from wb.python_service_template.version import get_version
 
-# WB Debian packaging expects exactly MAJOR.MINOR.PATCH. Neither dpkg nor PEP 440 enforces it,
-# both accept 1.0 and 1.2.3.4, so this test is the only thing that does.
-RELEASE_VERSION_PATTERN = re.compile(r"\d+\.\d+\.\d+")
+# WB Debian packaging expects exactly MAJOR.MINOR.PATCH, a backport adds +wbN. Neither dpkg nor
+# PEP 440 enforces it, both accept 1.0 and 1.2.3.4, so this test is the only thing that does.
+RELEASE_VERSION_PATTERN = re.compile(r"\d+\.\d+\.\d+(\+wb\d+)?")
 
 
 def _is_release_version(package_version: str) -> bool:
@@ -23,6 +23,10 @@ def test_installed_version_is_release_version() -> None:
 
 def test_four_part_version_is_rejected() -> None:
     assert not _is_release_version("1.0.0.1")
+
+
+def test_backport_version_is_accepted() -> None:
+    assert _is_release_version("1.0.0+wb100")
 
 
 def test_version_argument_prints_version_and_exits(capsys: pytest.CaptureFixture) -> None:
